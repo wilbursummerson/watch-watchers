@@ -72,7 +72,7 @@ function Filters() {
   const changed = Object.entries(filters).some(([key, value]) => value !== NO_FILTERS[key as keyof InventoryFilters])
 
   return (
-    <div className="filters">
+    <div className="filters filter-bar">
       <Select
         label="Brand"
         all="All brands"
@@ -84,8 +84,8 @@ function Filters() {
         }}
       />
       <Select label="Model" all="All models" value={filters.model} options={models} onChange={(model) => set({ model })} />
-      <PriceInput label="Min price" value={filters.minPrice} onChange={(minPrice) => set({ minPrice })} />
-      <PriceInput label="Max price" value={filters.maxPrice} onChange={(maxPrice) => set({ maxPrice })} />
+      <PriceInput label="Ask from" value={filters.minPrice} onChange={(minPrice) => set({ minPrice })} />
+      <PriceInput label="Ask to" value={filters.maxPrice} onChange={(maxPrice) => set({ maxPrice })} />
       <Select
         label="Group"
         all="All groups"
@@ -96,6 +96,11 @@ function Filters() {
       <Select label="Dealer" all="All dealers" value={filters.dealer} options={dealers} onChange={(dealer) => set({ dealer })} />
       <Select label="Set" all="Any set" value={filters.set} options={SET_OPTIONS} onChange={(value) => set({ set: value })} />
       <Check label="Unworn" checked={filters.unworn} onChange={(unworn) => set({ unworn })} />
+      <Check
+        label="Below median only"
+        checked={filters.belowMedian}
+        onChange={(belowMedian) => set({ belowMedian })}
+      />
       <Check
         label="Include sold and stale"
         checked={filters.includeClosed}
@@ -116,10 +121,10 @@ function buildColumns(asOf: number, dealerName: (key: string) => string, withSta
     { key: 'ref', header: 'Ref', sort: (l) => l.ref, render: (l) => <RefLink watch={l} /> },
     { key: 'model', header: 'Model', sort: (l) => l.model, render: (l) => l.model },
     { key: 'brand', header: 'Brand', sort: (l) => l.brand, render: (l) => l.brand },
-    { key: 'price', header: 'Price', numeric: true, sort: (l) => l.price?.gbp ?? null, render: (l) => askText(l.price) },
+    { key: 'price', header: 'Ask', numeric: true, sort: (l) => l.price?.gbp ?? null, render: (l) => askText(l.price) },
     {
       key: 'median',
-      header: 'vs median',
+      header: 'vs ref median',
       numeric: true,
       sort: (l) => l.vsMedian,
       render: (l) => <VersusMedian listing={l} />,
@@ -177,8 +182,11 @@ export function Inventory() {
   return (
     <>
       <header className="view-head">
-        <h1>Inventory</h1>
-        <span className="muted" role="status">
+        <div>
+          <h1>Stock on the floor</h1>
+          <p>Every watch posted across your groups, reposts merged into one line, priced against the market.</p>
+        </div>
+        <span className="pill" role="status">
           {plural(rows.length, filters.includeClosed ? 'listing' : 'open listing')}
         </span>
       </header>

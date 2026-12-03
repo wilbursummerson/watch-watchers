@@ -20,6 +20,7 @@ export function filterListings(listings: Listing[], filters: InventoryFilters): 
     if (filters.dealer && listing.dealerKey !== filters.dealer) return false
     if (filters.set && listing.set !== filters.set) return false
     if (filters.unworn && !listing.unworn) return false
+    if (filters.belowMedian && !(listing.vsMedian !== null && listing.vsMedian < 0 && !listing.priceSuspect)) return false
     if (min === null && max === null) return true
     const price = listing.price?.gbp
     return price !== undefined && price >= (min ?? 0) && price <= (max ?? Infinity)

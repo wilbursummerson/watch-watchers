@@ -137,14 +137,17 @@ export function People() {
   return (
     <>
       <div className="view-head">
-        <h1>People</h1>
-        <span className="muted">
+        <div>
+          <h1>Dealers</h1>
+          <p>Everyone posting in your groups, merged across groups, with how they price and how often they sell.</p>
+        </div>
+        <span className="pill">
           {rows.length === dealers.length
             ? plural(dealers.length, 'dealer')
             : `${count(rows.length)} of ${plural(dealers.length, 'dealer')}`}
         </span>
       </div>
-      <div className="filters">
+      <div className="filters filter-bar">
         <label className="field">
           Name or tag
           <input type="search" value={text} onChange={(event) => setText(event.target.value)} />

@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import type { Dataset, Dealer, Pairing } from '../domain/types.ts'
 import { NEW_PAIRING, type CrmState, type PairingRecord } from './crm.ts'
 
-export const VIEWS = ['overview', 'inventory', 'pairings', 'people', 'market'] as const
+export const VIEWS = ['overview', 'inventory', 'pairings', 'market', 'people'] as const
 export type View = (typeof VIEWS)[number]
 
 export type RecordLink = { kind: 'listing' | 'dealer' | 'ref' | 'group' | 'pairing' | 'request'; id: string }
@@ -16,6 +16,8 @@ export interface InventoryFilters {
   dealer: string
   set: string
   unworn: boolean
+  /** Only asks under their ref median. */
+  belowMedian: boolean
   includeClosed: boolean
 }
 
@@ -28,6 +30,7 @@ export const NO_FILTERS: InventoryFilters = {
   dealer: '',
   set: '',
   unworn: false,
+  belowMedian: false,
   includeClosed: false,
 }
 

@@ -225,7 +225,10 @@ export function Market() {
   return (
     <div className="stack">
       <header className="view-head">
-        <h1>Market data</h1>
+        <div>
+          <h1>Market</h1>
+          <p>What each ref asks, sells for and how fast it moves, from every group you have loaded.</p>
+        </div>
         <Tabs label="Market data sections" options={TABS} value={tab} onChange={setTab} />
       </header>
       {tab === 'prices' && <PriceIndex />}

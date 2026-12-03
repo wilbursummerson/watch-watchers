@@ -8,19 +8,19 @@ import { NO_FILTERS, VIEWS, WorkspaceContext, type RecordLink, type View, type W
 import { Drawer } from './ui/drawers/Drawer.tsx'
 import { AddExportButton, LoadErrors, LoadScreen, useFileDrop } from './ui/LoadScreen.tsx'
 import { Search } from './ui/Search.tsx'
-import { day } from './ui/format.ts'
 import { Inventory } from './ui/views/Inventory.tsx'
 import { Market } from './ui/views/Market.tsx'
 import { Overview } from './ui/views/Overview.tsx'
 import { Pairings } from './ui/views/Pairings.tsx'
 import { People } from './ui/views/People.tsx'
 
+// View ids stay as they were so old links and bookmarks still open the right page.
 const PAGES: Record<View, { label: string; Page: () => ReactNode }> = {
-  overview: { label: 'Overview', Page: Overview },
-  inventory: { label: 'Inventory', Page: Inventory },
-  pairings: { label: 'Suggested pairings', Page: Pairings },
-  people: { label: 'People', Page: People },
-  market: { label: 'Market data', Page: Market },
+  overview: { label: 'Today', Page: Overview },
+  inventory: { label: 'Stock', Page: Inventory },
+  pairings: { label: 'Deals', Page: Pairings },
+  market: { label: 'Market', Page: Market },
+  people: { label: 'Dealers', Page: People },
 }
 
 /** Keeps one bad record from blanking the whole app. Give it a key so it resets. */
@@ -151,10 +151,7 @@ function Shell({ data, loading, onFiles, children }: ShellProps) {
   return (
     <WorkspaceContext value={workspace}>
       <div className="app">
-        <Sidebar data={data} view={view} loading={loading} onGo={go} onFiles={onFiles} />
-        <header className="topbar">
-          <Search />
-        </header>
+        <Masthead view={view} loading={loading} onGo={go} onFiles={onFiles} />
         <main className="main">
           {children}
           <ErrorBoundary key={view}>
@@ -169,41 +166,54 @@ function Shell({ data, loading, onFiles, children }: ShellProps) {
   )
 }
 
-interface SidebarProps {
-  data: Dataset
+interface MastheadProps {
   view: View
   loading: boolean
   onGo: (view: View) => void
   onFiles: (files: File[]) => void
 }
 
-function Sidebar({ data, view, loading, onGo, onFiles }: SidebarProps) {
+/** A cut stone: the app's mark. */
+function Mark() {
   return (
-    <aside className="sidebar" aria-label="Sections and exports">
-      <div className="brand">Watch Watchers</div>
-      <nav className="nav" aria-label="Sections">
-        {VIEWS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            className="nav-item"
-            aria-current={name === view ? 'page' : undefined}
-            onClick={() => onGo(name)}
-          >
-            {PAGES[name].label}
-          </button>
-        ))}
-      </nav>
-      <div className="section">
-        <h3>Groups loaded</h3>
-        <ul className="list">
-          {data.groups.map((group) => (
-            <li key={group.name}>{group.name}</li>
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <path d="M13 2 L24 11 L13 24 L2 11 Z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
+      <path
+        d="M2 11 H24 M8 11 L13 24 L18 11 M8 11 L10.5 5 M18 11 L15.5 5"
+        fill="none"
+        stroke="var(--gold)"
+        strokeWidth="1.2"
+      />
+    </svg>
+  )
+}
+
+function Masthead({ view, loading, onGo, onFiles }: MastheadProps) {
+  return (
+    <header className="masthead">
+      <div className="masthead-inner">
+        <button type="button" className="brand" onClick={() => onGo('overview')}>
+          <Mark />
+          <strong className="brand-name">Watch Watchers</strong>
+        </button>
+        <nav className="nav" aria-label="Sections">
+          {VIEWS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="nav-item"
+              aria-current={name === view ? 'page' : undefined}
+              onClick={() => onGo(name)}
+            >
+              {PAGES[name].label}
+            </button>
           ))}
-        </ul>
-        <p className="note">Data up to {day(data.asOf)}</p>
-        <AddExportButton loading={loading} onFiles={onFiles} />
+        </nav>
+        <div className="masthead-tools">
+          <Search />
+          <AddExportButton loading={loading} onFiles={onFiles} className="button button-gold" />
+        </div>
       </div>
-    </aside>
+    </header>
   )
 }

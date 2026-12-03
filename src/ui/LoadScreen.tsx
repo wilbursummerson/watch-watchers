@@ -23,11 +23,19 @@ export function useFileDrop(onFiles: OnFiles) {
   }, [onFiles])
 }
 
-export function AddExportButton({ loading, onFiles }: { loading: boolean; onFiles: OnFiles }) {
+export function AddExportButton({
+  loading,
+  onFiles,
+  className = 'button',
+}: {
+  loading: boolean
+  onFiles: OnFiles
+  className?: string
+}) {
   const input = useRef<HTMLInputElement>(null)
   return (
     <>
-      <button type="button" className="button" disabled={loading} onClick={() => input.current?.click()}>
+      <button type="button" className={className} disabled={loading} onClick={() => input.current?.click()}>
         {loading ? 'Reading…' : 'Add export'}
       </button>
       <input
@@ -75,7 +83,7 @@ export function LoadScreen({ loading, errors, onFiles }: { loading: boolean; err
           <code>chats</code> folder load on their own. Nothing leaves this computer.
         </p>
       )}
-      <AddExportButton loading={loading} onFiles={onFiles} />
+      <AddExportButton loading={loading} onFiles={onFiles} className="button button-primary button-large" />
       <LoadErrors errors={errors} />
     </main>
   )

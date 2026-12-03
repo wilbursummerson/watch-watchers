@@ -2,15 +2,29 @@
 .view-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.view-head p {
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 16px;
+}
+
+.eyebrow {
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .card {
   min-width: 0;
-  padding: 16px;
+  padding: 20px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -29,7 +43,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   align-items: start;
-  gap: 16px;
+  gap: 20px;
 }
 
 .stack {
@@ -64,24 +78,42 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--link);
+  font-weight: 500;
   text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--axis);
+  text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
 
 .link:hover {
-  text-decoration: underline;
+  color: var(--link-hover);
+  text-decoration-color: currentColor;
+}
+
+.ref {
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* In tables a name wraps at spaces only, so refs and phone numbers stay whole. */
+td .link {
+  overflow-wrap: normal;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 1px 8px;
+  padding: 2px 9px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface-2);
   font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -106,6 +138,13 @@
 .badge-accent {
   background: var(--accent-soft);
   border-color: transparent;
+  color: var(--accent);
+}
+
+.badge-solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .button,
@@ -114,11 +153,13 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 5px 12px;
+  min-height: 40px;
+  padding: 0 14px;
   border: 1px solid var(--axis);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -135,13 +176,26 @@
 }
 
 .button-primary:hover:not(:disabled) {
-  background: var(--accent);
-  filter: brightness(0.93);
+  background: var(--masthead-2);
+}
+
+.button-gold {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--masthead);
+}
+
+.button-gold:hover:not(:disabled) {
+  background: #d6b25e;
+}
+
+.button-large {
+  min-height: 44px;
 }
 
 .section {
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
 }
 
@@ -152,7 +206,7 @@
 .note {
   margin-bottom: 8px;
   color: var(--text-2);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .facts {
@@ -167,6 +221,8 @@
 }
 
 .facts dd {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -186,30 +242,43 @@
 
 .numeric {
   text-align: right;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+}
+
+.text-below {
+  color: var(--below);
+}
+
+.text-above {
+  color: var(--above);
 }
 
 .tabs {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 7px;
-  background: var(--surface-2);
+  overflow: hidden;
+  border: 1px solid var(--axis);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
 }
 
 .tabs button {
-  padding: 4px 12px;
-  border: 1px solid transparent;
-  border-radius: 5px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
   background: none;
-  color: var(--text-2);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.tabs button + button {
+  border-left: 1px solid var(--line);
 }
 
 .tabs button[aria-pressed='true'] {
-  border-color: var(--line);
-  background: var(--surface);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
@@ -219,9 +288,10 @@ select,
 textarea {
   min-width: 0;
   max-width: 100%;
-  padding: 5px 9px;
+  min-height: 40px;
+  padding: 6px 12px;
   border: 1px solid var(--axis);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
 }
 
@@ -232,6 +302,8 @@ textarea {
 }
 
 input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
   accent-color: var(--accent);
 }
 
@@ -244,46 +316,57 @@ input[type='checkbox'] {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.filter-bar {
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   color: var(--text-2);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .field > :is(input, select, textarea) {
   color: var(--text);
-  font-size: 13.5px;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .filters .field > select {
-  width: 150px;
+  width: 160px;
 }
 
 .filters .field > input {
-  width: 96px;
+  width: 110px;
 }
 
 .check {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 0;
+  gap: 8px;
+  min-height: 40px;
 }
 
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 9px;
+  padding: 3px 6px 3px 11px;
   border-radius: 999px;
   background: var(--accent-soft);
-  font-size: 12.5px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .tag-remove {
@@ -300,38 +383,49 @@ input[type='checkbox'] {
 }
 
 .message {
-  padding: 8px 12px;
-  border-radius: 6px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 @media (max-width: 900px) {
-  .app {
-    display: block;
+  .masthead {
+    position: static;
   }
 
-  .sidebar {
-    position: static;
-    height: auto;
-    flex-flow: row wrap;
-    align-items: center;
-    padding: 10px 14px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+  .masthead-inner {
+    padding: 12px 16px 0;
+    gap: 10px 16px;
+  }
+
+  .masthead-tools {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .masthead .search {
+    max-width: none;
   }
 
   .nav {
-    flex-flow: row wrap;
+    order: 3;
+    flex-basis: 100%;
+    margin: 0 -16px;
+    padding: 0 8px;
   }
 
-  .topbar {
-    padding: 10px 14px;
+  .nav-item {
+    padding: 14px 10px;
   }
 
   .main {
-    padding: 14px 14px 40px;
+    padding: 20px 16px 48px;
+  }
+
+  h1 {
+    font-size: 26px;
   }
 
   .drawer {
