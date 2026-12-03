@@ -73,6 +73,9 @@ function buildColumns(sold: boolean): Column<Row>[] {
       render: ({ watch }) => <OwnedStatusBadge watch={watch} />,
     },
     { key: 'cost', header: 'Cost', numeric: true, sort: ({ watch }) => watch.cost, render: ({ watch }) => money(watch.cost) },
+    ...(sold
+      ? [{ key: 'asked', header: 'Asked', numeric: true, sort: ({ watch }: Row) => watch.ask, render: ({ watch }: Row) => money(watch.ask) }]
+      : []),
     {
       key: 'price',
       header: sold ? 'Sold for' : 'Asking',
@@ -228,7 +231,7 @@ export function MyStock() {
           note={
             summary.unpriced > 0
               ? `${plural(summary.unpriced, 'watch', 'watches')} without a cost or ask left out`
-              : `${signedMoney(summary.realisedProfit)} made on ${count(summary.sold)} sold`
+              : `${signedMoney(summary.realisedProfit)} made on ${plural(summary.profitSales, 'sale')} with figures`
           }
         />
         <Kpi label="With a buyer" value={count(wanted)} note={`Exact ref asked for in ${BUYER_WINDOW_DAYS} days`} />

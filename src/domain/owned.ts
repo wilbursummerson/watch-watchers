@@ -137,7 +137,9 @@ export interface StockSummary {
   /** Only watches with both a cost and an ask. `unpriced` counts the rest. */
   expectedProfit: number
   unpriced: number
+  /** Only sales with both a cost and a sold price, counted by `profitSales`. */
   realisedProfit: number
+  profitSales: number
 }
 
 const total = (values: (number | null)[]) => values.filter(isPresent).reduce((sum, value) => sum + value, 0)
@@ -154,5 +156,6 @@ export function summariseStock(watches: OwnedWatch[]): StockSummary {
     expectedProfit: total(held.map(profit)),
     unpriced: held.filter((watch) => profit(watch) === null).length,
     realisedProfit: total(sold.map(profit)),
+    profitSales: sold.filter((watch) => profit(watch) !== null).length,
   }
 }

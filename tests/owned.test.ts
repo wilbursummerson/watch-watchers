@@ -60,17 +60,19 @@ describe('owned watches', () => {
       own({ cost: 5000, ask: 6000 }),
       own({ cost: 3000, status: 'Reserved' }),
       own({ cost: 4000, ask: 5000, status: 'Sold', soldPrice: 4800 }),
+      own({ ask: 2700, status: 'Sold' }),
     ]
-    expect(stock.map(profit)).toEqual([1000, null, 800])
+    expect(stock.map(profit)).toEqual([1000, null, 800, null])
     expect(summariseStock(stock)).toEqual({
       held: 2,
       reserved: 1,
-      sold: 1,
+      sold: 2,
       cost: 8000,
       asking: 6000,
       expectedProfit: 1000,
       unpriced: 1,
       realisedProfit: 800,
+      profitSales: 1,
     })
   })
 

@@ -148,7 +148,8 @@ export function OwnedDrawer({ id }: { id: string }) {
       <Facts
         items={[
           ['Cost', money(watch.cost)],
-          sold ? ['Sold for', money(watch.soldPrice)] : ['Asking', money(watch.ask)],
+          [sold ? 'Asked' : 'Asking', money(watch.ask)],
+          ...(sold ? [['Sold for', money(watch.soldPrice)] as [string, string]] : []),
           [sold ? 'Profit' : 'Expected profit', signedMoney(profit(watch))],
           [sold ? 'Days to sell' : 'Days held', held ?? NONE],
         ]}
