@@ -3,6 +3,7 @@ import {
   BUYER_WINDOW_DAYS,
   buyersFor,
   daysHeld,
+  examplePhotos,
   isoDate,
   marketView,
   profit,
@@ -10,7 +11,7 @@ import {
   type OwnedWatch,
 } from '../../domain/owned.ts'
 import { readStockCsv, writeStockCsv } from '../../domain/ownedCsv.ts'
-import type { Dataset } from '../../domain/types.ts'
+import type { Dataset, PhotoRef } from '../../domain/types.ts'
 import { clearDemoStock, newStockId, saveWatches, useOwnedStock } from '../../state/ownedStock.ts'
 import { useWorkspace } from '../../state/workspace.ts'
 import { DataTable, type Column } from '../DataTable.tsx'
@@ -24,6 +25,7 @@ interface Row {
   held: number | null
   vsMedian: number | null
   buyers: number
+  example: PhotoRef | undefined
 }
 
 function buildRows(watches: OwnedWatch[], data: Dataset): Row[] {
@@ -33,12 +35,13 @@ function buildRows(watches: OwnedWatch[], data: Dataset): Row[] {
     held: daysHeld(watch, today),
     vsMedian: marketView(watch, data).askVsMedian,
     buyers: buyersFor(watch, data).length,
+    example: examplePhotos(watch, data)[0],
   }))
 }
 
 function buildColumns(sold: boolean): Column<Row>[] {
   const columns: Column<Row>[] = [
-    { key: 'photo', header: 'Photo', render: ({ watch }) => <OwnedThumb id={watch.photoIds[0]} /> },
+    { key: 'photo', header: 'Photo', render: ({ watch, example }) => <OwnedThumb id={watch.photoIds[0]} example={example} /> },
     {
       key: 'ref',
       header: 'Ref',
@@ -207,7 +210,8 @@ export function MyStock() {
       {demo > 0 && (
         <div className="demo-banner">
           <span>
-            <strong>Demo stock.</strong> {plural(demo, 'watch is', 'watches are')} made up, including the costs and sellers.
+            <strong>Demo stock.</strong> {plural(demo, 'watch is', 'watches are')} made up, including the costs and sellers. Their photos are
+            examples from your chats.
           </span>
           <button type="button" className="button" onClick={clearDemoStock}>
             Clear demo stock

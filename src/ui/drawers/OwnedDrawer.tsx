@@ -1,8 +1,17 @@
 import { useState } from 'react'
-import { BUYER_WINDOW_DAYS, buyersFor, daysHeld, isoDate, marketView, profit, type OwnedWatch } from '../../domain/owned.ts'
+import {
+  BUYER_WINDOW_DAYS,
+  buyersFor,
+  daysHeld,
+  examplePhotos,
+  isoDate,
+  marketView,
+  profit,
+  type OwnedWatch,
+} from '../../domain/owned.ts'
 import { removeWatch, useOwnedStock } from '../../state/ownedStock.ts'
 import { useWorkspace } from '../../state/workspace.ts'
-import { Badge, DealerLink, Empty, Facts, Link, Section, VersusMedian } from '../common.tsx'
+import { Badge, DealerLink, Empty, Facts, Gallery, Link, Section, VersusMedian } from '../common.tsx'
 import { NONE, ago, money, plural, signedMoney } from '../format.ts'
 import { OwnedForm } from '../OwnedForm.tsx'
 import { OwnedGallery } from '../OwnedPhoto.tsx'
@@ -99,7 +108,7 @@ function Remove({ id }: { id: string }) {
 }
 
 export function OwnedDrawer({ id }: { id: string }) {
-  const { go, open } = useWorkspace()
+  const { data, go, open } = useWorkspace()
   const watch = useOwnedStock().find((item) => item.id === id)
 
   if (id === NEW_WATCH) {
@@ -121,6 +130,7 @@ export function OwnedDrawer({ id }: { id: string }) {
 
   const held = daysHeld(watch, isoDate(Date.now()))
   const sold = watch.status === 'Sold'
+  const examples = examplePhotos(watch, data)
   return (
     <>
       <h2>{[watch.ref, watch.brand, watch.model].filter(Boolean).join(' ')}</h2>
@@ -129,6 +139,12 @@ export function OwnedDrawer({ id }: { id: string }) {
         {watch.demo && <Badge>Demo</Badge>}
       </div>
       <OwnedGallery ids={watch.photoIds} />
+      {examples.length > 0 && (
+        <>
+          <Gallery photos={examples} />
+          <p className="note">Example photos of the same ref from your chats. Add your own below to replace them.</p>
+        </>
+      )}
       <Facts
         items={[
           ['Cost', money(watch.cost)],

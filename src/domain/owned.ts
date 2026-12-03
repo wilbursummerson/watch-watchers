@@ -1,7 +1,7 @@
 import { identifyWatches } from '../parse/refs.ts'
 import { MIN_SAMPLE } from './market.ts'
 import { DAY, isPresent } from './stats.ts'
-import type { Dataset, Listing, SetKind, WantedRequest } from './types.ts'
+import type { Dataset, Listing, PhotoRef, SetKind, WantedRequest } from './types.ts'
 
 export const OWNED_STATUSES = ['In stock', 'Reserved', 'Sold'] as const
 export type OwnedStatus = (typeof OWNED_STATUSES)[number]
@@ -111,6 +111,21 @@ export function buyersFor(watch: OwnedWatch, data: Dataset): WantedRequest[] {
     .filter((request) => request.targets.some((target) => target.ref === watch.ref))
     .filter((request) => !(request.yearFrom && watch.year && watch.year < request.yearFrom))
     .sort((a, b) => b.at - a.at)
+}
+
+const MAX_EXAMPLE_PHOTOS = 4
+
+/**
+ * Photos for a demo watch, borrowed from the loaded chats so none are stored in the project.
+ * Real stock never borrows: a photo there must be of the user's own watch.
+ */
+export function examplePhotos(watch: OwnedWatch, data: Dataset): PhotoRef[] {
+  if (!watch.demo || watch.photoIds.length > 0 || !watch.ref) return []
+  const closeness = (l: Listing) => (l.year === watch.year ? 2 : 0) + (l.set === watch.set ? 1 : 0)
+  const closest = (data.refs.get(watch.ref)?.listings ?? [])
+    .filter((l) => l.photos.length > 0 && !l.priceSuspect)
+    .sort((a, b) => closeness(b) - closeness(a) || b.lastPosted - a.lastPosted)[0]
+  return closest?.photos.slice(0, MAX_EXAMPLE_PHOTOS) ?? []
 }
 
 export interface StockSummary {

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import type { PhotoRef } from '../domain/types.ts'
 import { ownedPhotoUrl } from '../state/ownedPhotos.ts'
+import { Thumb } from './common.tsx'
 
 function useOwnedPhoto(id: string | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null)
@@ -31,8 +33,10 @@ function Dial() {
   )
 }
 
-export function OwnedThumb({ id }: { id: string | undefined }) {
+/** `example` is a chat photo, shown only for demo watches. */
+export function OwnedThumb({ id, example }: { id: string | undefined; example?: PhotoRef }) {
   const url = useOwnedPhoto(id)
+  if (!id && example) return <Thumb photo={example} />
   return <span className="thumb">{url ? <img src={url} alt="" /> : <Dial />}</span>
 }
 

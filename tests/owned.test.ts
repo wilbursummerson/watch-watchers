@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { NEW_OWNED, buyersFor, completeIdentity, daysHeld, marketView, profit, summariseStock } from '../src/domain/owned.ts'
+import {
+  NEW_OWNED,
+  buyersFor,
+  completeIdentity,
+  daysHeld,
+  examplePhotos,
+  marketView,
+  profit,
+  summariseStock,
+} from '../src/domain/owned.ts'
 import type { OwnedWatch } from '../src/domain/owned.ts'
 import { parseCsv, readStockCsv, writeStockCsv } from '../src/domain/ownedCsv.ts'
 import { parseAmount } from '../src/parse/amount.ts'
@@ -83,6 +92,25 @@ describe('owned watches', () => {
     expect(market.rivals.map((l) => l.price?.gbp)).toEqual([5500, 6000, 6500])
     expect(buyersFor(watch, data).map((r) => r.dealerKey)).toEqual(['dee'])
     expect(buyersFor({ ...watch, status: 'Sold' }, data)).toEqual([])
+  })
+})
+
+describe('examplePhotos', () => {
+  const data = dataset({
+    A: [
+      { day: 1, from: 'Ann', text: '16610 2005 £6000', photos: ['match.jpg'] },
+      { day: 2, from: 'Bea', text: '16610 1999 £5500', photos: ['newer.jpg'] },
+      { day: 3, from: 'Cal', text: '16570 2005 £5000', photos: ['other.jpg'] },
+    ],
+  })
+
+  it('borrows the closest listing of the same ref for a demo watch', () => {
+    expect(examplePhotos(own({ demo: true, year: 2005 }), data).map((p) => p.file)).toEqual(['match.jpg'])
+  })
+
+  it('never borrows for real stock, or once the watch has its own photo', () => {
+    expect(examplePhotos(own({ year: 2005 }), data)).toEqual([])
+    expect(examplePhotos(own({ demo: true, photoIds: ['p1'] }), data)).toEqual([])
   })
 })
 
