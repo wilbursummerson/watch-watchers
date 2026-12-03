@@ -19,7 +19,9 @@ Everything stays on your machine. The server listens on 127.0.0.1 only, exports 
 
 Add the watches you own one at a time with photos, or upload a CSV. **Download CSV** gives you a file with the right columns, and doubles as a backup of everything except photos. It starts with made-up demo watches, which **Clear demo stock** removes. Details are kept in localStorage and photos in IndexedDB, both in this browser only.
 
-`data/wjs-jewellers.csv` holds past sales from the wjs.jewellers Instagram account. Use **Upload CSV** to load it. Uploading it twice adds the watches twice.
+## Past sales
+
+`data/wjs-jewellers.csv` holds sales from the wjs.jewellers Instagram account that are no longer in the chats. They show on that dealer's record, which search finds by name or by WJS Jewellers. They are not part of My stock or the market figures.
 
 ## How to read the numbers
 
