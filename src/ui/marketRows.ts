@@ -1,7 +1,7 @@
-import { medianHoursToSell, timedSales } from '../domain/market.ts'
+import { MIN_SAMPLE, medianHoursToSell, timedSales } from '../domain/market.ts'
 import { REQUEST_WINDOW_DAYS } from '../domain/pairings.ts'
-import { DAY, ratio } from '../domain/stats.ts'
-import type { Dataset, RefStats } from '../domain/types.ts'
+import { DAY, WEEK, ratio } from '../domain/stats.ts'
+import type { Dataset, Pairing, RefStats } from '../domain/types.ts'
 
 export const HOT_WITHIN_HOURS = 24
 export const SITTING_AFTER_HOURS = 7 * 24
@@ -63,8 +63,8 @@ export interface SupplyRow {
 }
 
 /** Wanted refs first, most undersupplied at the top, then the rest by how many are offered. */
-export function supplyAndDemand(data: Dataset): SupplyRow[] {
-  const since = data.asOf - SUPPLY_WINDOW_DAYS * DAY
+export function supplyAndDemand(data: Dataset, windowDays = SUPPLY_WINDOW_DAYS): SupplyRow[] {
+  const since = data.asOf - windowDays * DAY
   const wanted = new Map<string, number>()
   for (const request of data.requests) {
     if (request.at < since) continue
@@ -92,4 +92,56 @@ export function searchRefs(refs: Iterable<RefStats>, query: string): RefStats[] 
     const text = `${ref.ref} ${ref.brand} ${ref.model}`.toLowerCase()
     return words.every((word) => text.includes(word))
   })
+}
+
+export const MOVING_WEEKS = 12
+
+export interface MovingRef {
+  stats: RefStats
+  points: RefStats['weeklyMedians']
+  /** Signed fraction from the first to the last weekly median in the window. */
+  change: number
+  asks: number
+}
+
+/**
+ * Refs with a price trend worth watching: at least three weeks with asks in the window and
+ * enough asks for a median. Most traded first, so one odd post cannot top the list.
+ */
+export function movingRefs(data: Dataset, weeks = MOVING_WEEKS): MovingRef[] {
+  const since = data.asOf - weeks * WEEK
+  const rows: MovingRef[] = []
+  for (const stats of data.refs.values()) {
+    const points = stats.weeklyMedians.filter((point) => point.week + WEEK > since)
+    const first = points[0]
+    const last = points[points.length - 1]
+    if (!first || !last || points.length < 3 || stats.sampleSize < MIN_SAMPLE || first.median <= 0) continue
+    const asks = stats.listings.filter((listing) => listing.lastPosted >= since && listing.price).length
+    rows.push({ stats, points, change: last.median / first.median - 1, asks })
+  }
+  return rows.sort((a, b) => b.asks - a.asks || Math.abs(b.change) - Math.abs(a.change))
+}
+
+export interface GroupActivity {
+  name: string
+  /** Listings posted or reposted in the group within the window. */
+  listings: number
+  requests: number
+}
+
+export function groupActivity(data: Dataset, days = 7): GroupActivity[] {
+  const since = data.asOf - days * DAY
+  return data.groups
+    .map(({ name }) => ({
+      name,
+      listings: data.listings.filter((l) => l.posts.some((post) => post.group === name && post.at >= since)).length,
+      requests: data.requests.filter((r) => r.groups.includes(name) && r.at >= since).length,
+    }))
+    .sort((a, b) => b.listings - a.listings || b.requests - a.requests)
+}
+
+/** What the deals would make if each closed at budget: budgets only, never guesses from medians. */
+export function budgetSpread(pairings: Pairing[]): { total: number; deals: number } {
+  const priced = pairings.filter((p) => p.marginBasis === 'budget' && p.margin !== null && p.margin > 0)
+  return { total: priced.reduce((sum, p) => sum + (p.margin ?? 0), 0), deals: priced.length }
 }

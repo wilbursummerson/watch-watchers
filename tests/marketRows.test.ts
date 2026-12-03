@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { buildKpis, paceOf, refsBySpeed, searchRefs, supplyAndDemand } from '../src/ui/marketRows.ts'
+import type { Pairing } from '../src/domain/types.ts'
+import {
+  budgetSpread,
+  buildKpis,
+  groupActivity,
+  movingRefs,
+  paceOf,
+  refsBySpeed,
+  searchRefs,
+  supplyAndDemand,
+} from '../src/ui/marketRows.ts'
 import { dataset } from './helpers.ts'
 
 describe('buildKpis', () => {
@@ -81,5 +91,51 @@ describe('searchRefs', () => {
     })
     expect(searchRefs(data.refs.values(), 'rolex subm').map((r) => r.ref)).toEqual(['16610'])
     expect(searchRefs(data.refs.values(), '')).toHaveLength(2)
+  })
+})
+
+describe('movingRefs', () => {
+  it('reports the change across weeks and skips refs with too little history', () => {
+    const data = dataset({
+      Trade: [
+        { day: 1, from: 'Sam', text: '126610LN full set £12,000' },
+        { day: 9, from: 'Kim', text: '126610LN full set £11,800' },
+        { day: 17, from: 'Lee', text: '126610LN full set £11,500' },
+        { day: 25, from: 'Pat', text: '126610LN full set £11,400' },
+        { day: 24, from: 'Noor', text: '124060 full set £9,000' },
+        { day: 25, from: 'Ash', text: '124060 full set £9,200' },
+      ],
+    })
+    const rows = movingRefs(data)
+    expect(rows.map((row) => row.stats.ref)).toEqual(['126610LN'])
+    expect(rows[0]?.change).toBeCloseTo(11_400 / 12_000 - 1)
+    expect(rows[0]?.asks).toBe(4)
+  })
+})
+
+describe('groupActivity', () => {
+  it('counts listings posted and requests made in each group within the window', () => {
+    const data = dataset({
+      North: [
+        { day: 1, from: 'Sam', text: '16610 £6000' },
+        { day: 25, from: 'Kim', text: '126610LN £11,000' },
+        { day: 26, from: 'Lee', text: 'WTB 16570' },
+      ],
+      South: [{ day: 28, from: 'Pat', text: '16622 £5200' }],
+    })
+    expect(groupActivity(data, 7)).toEqual([
+      { name: 'North', listings: 1, requests: 1 },
+      { name: 'South', listings: 1, requests: 0 },
+    ])
+  })
+})
+
+describe('budgetSpread', () => {
+  it('adds positive margins against a stated budget only', () => {
+    const pairing = (margin: number | null, marginBasis: Pairing['marginBasis']) =>
+      ({ margin, marginBasis }) as Pairing
+    expect(
+      budgetSpread([pairing(750, 'budget'), pairing(-200, 'budget'), pairing(900, 'median'), pairing(null, null)]),
+    ).toEqual({ total: 750, deals: 1 })
   })
 })

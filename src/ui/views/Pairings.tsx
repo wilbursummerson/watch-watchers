@@ -137,10 +137,10 @@ export function Pairings() {
     <>
       <header className="view-head">
         <div>
-          <h1>Suggested pairings</h1>
-          <p className="muted">
-            {plural(shown.length, 'pairing')} from buying requests in the last {REQUEST_WINDOW_DAYS} days, plus any you
-            are working on
+          <h1>Deals in hand</h1>
+          <p>
+            {plural(shown.length, 'buyer and seller pairing')} from requests in the last {REQUEST_WINDOW_DAYS} days.
+            Drag a deal along as you work it; anything you touch stays after the watch sells.
           </p>
         </div>
         <Tabs

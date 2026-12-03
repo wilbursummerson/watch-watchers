@@ -166,7 +166,7 @@ export function Search() {
         aria-expanded={showing}
         aria-controls={listId}
         aria-activedescendant={showing && matches.length > 0 ? optionId(active) : undefined}
-        placeholder="Search refs, models, dealers, groups  ( / )"
+        placeholder="Search a ref, nickname, dealer or group   /"
         autoComplete="off"
         spellCheck={false}
         value={query}

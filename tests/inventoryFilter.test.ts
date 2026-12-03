@@ -35,6 +35,19 @@ describe('filterListings', () => {
     expect(dealersFor(change)).toEqual(expected)
   })
 
+  it('keeps only asks under their ref median when asked', () => {
+    const priced = dataset({
+      North: [
+        { day: 1, from: 'Sam', text: '126610LN full set £10,000' },
+        { day: 2, from: 'Kim', text: '126610LN full set £11,000' },
+        { day: 3, from: 'Lee', text: '126610LN full set £12,000' },
+        { day: 4, from: 'Noor', text: '16233 watch only £5000' },
+      ],
+    })
+    const shown = filterListings(priced.listings, { ...NO_FILTERS, belowMedian: true }).map((l) => l.dealerKey)
+    expect(shown).toEqual(['sam'])
+  })
+
   it('applies inclusive price limits and leaves out unpriced watches', () => {
     expect(dealersFor({ minPrice: '£5,200', maxPrice: '6000' })).toEqual(['sam', 'pat'])
     expect(dealersFor({ minPrice: '0' })).not.toContain('noor')

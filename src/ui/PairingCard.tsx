@@ -59,11 +59,14 @@ export function PairingCard({ pairing, compact = false }: { pairing: Pairing; co
       onClick={() => open(link)}
     >
       <div className="spread">
-        <Link to={link}>{shortWatch(listing)}</Link>
+        <Link to={link}>
+          <span className={listing.ref ? 'ref' : undefined}>{shortWatch(listing)}</span>
+        </Link>
         <span className="score" title="Match score out of 100">
           {pairing.score}
         </span>
       </div>
+      {listing.ref && listing.model !== listing.brand && <strong>{listing.model}</strong>}
       <div className="pair-route">
         <DealerLink id={request.dealerKey} />
         <span aria-label="buys from">→</span>
@@ -76,18 +79,21 @@ export function PairingCard({ pairing, compact = false }: { pairing: Pairing; co
       {pairing.match === 'family' && <div className="muted">Wanted: {shortWatch(pairing.target)}</div>}
       <div className="spread">
         <span className="muted">Ask</span>
-        <span>{askText(listing.price)}</span>
+        <span className="numeric">{askText(listing.price)}</span>
       </div>
       {!compact && (
         <div className="spread">
           <span className="muted">Budget</span>
-          <span>{request.budget ? askText(request.budget) : 'Not given'}</span>
+          <span className="numeric">{request.budget ? askText(request.budget) : 'Not given'}</span>
         </div>
       )}
       <div className="spread">
-        <span className="muted">Est. margin</span>
-        <span className={pairing.margin !== null && pairing.margin > 0 ? 'text-good' : undefined}>
-          {marginText(pairing)}
+        <span className="muted">{pairing.marginBasis === 'median' ? 'vs median' : 'Spread'}</span>
+        <span
+          className={`numeric${pairing.margin !== null && pairing.margin > 0 ? ' text-good' : ''}`}
+          title={marginText(pairing)}
+        >
+          {signedMoney(pairing.margin)}
         </span>
       </div>
       {!compact && <StageSelect id={pairing.id} />}

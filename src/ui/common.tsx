@@ -44,10 +44,10 @@ export function RefLink({ watch }: { watch: WatchIdentity }) {
   const { data } = useWorkspace()
   if (!watch.ref) return <span className="muted">No ref</span>
   const label = (
-    <>
+    <span className="ref">
       {watch.ref}
       {watch.refInferred && <span title="Worked out from a nickname in the post">*</span>}
-    </>
+    </span>
   )
   return data.refs.has(watch.ref) ? <Link to={{ kind: 'ref', id: watch.ref }}>{label}</Link> : <span>{label}</span>
 }
@@ -66,6 +66,7 @@ export function StatusBadge({ listing }: { listing: Listing }) {
   return listing.onHold ? <Badge tone="warning">On hold</Badge> : <Badge tone="accent">Open</Badge>
 }
 
+/** Below the median reads blue and fills left; above reads orange and fills right. */
 export function VersusMedian({ listing }: { listing: Listing }) {
   if (listing.priceSuspect) {
     return (
@@ -75,8 +76,18 @@ export function VersusMedian({ listing }: { listing: Listing }) {
     )
   }
   const value = listing.vsMedian
-  const tone = value === null ? 'muted' : value <= -0.03 ? 'text-good' : undefined
-  return <span className={tone}>{signedPercent(value)}</span>
+  if (value === null) return <span className="muted" title="Fewer than 3 asks for this ref">{signedPercent(value)}</span>
+  const side = value < 0 ? 'below' : 'above'
+  // 10% either way fills the half-track.
+  const width = Math.min(50, Math.abs(value) * 500)
+  return (
+    <span className="versus">
+      <span className="versus-track" aria-hidden="true">
+        {value !== 0 && <span className={`versus-fill ${side}`} style={{ width: `${width}%` }} />}
+      </span>
+      <span className={`versus-value text-${side}`}>{signedPercent(value)}</span>
+    </span>
+  )
 }
 
 export function Thumb({ photo }: { photo: PhotoRef | undefined }) {
