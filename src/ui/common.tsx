@@ -67,7 +67,7 @@ export function StatusBadge({ listing }: { listing: Listing }) {
 }
 
 /** Below the median reads blue and fills left; above reads orange and fills right. */
-export function VersusMedian({ listing }: { listing: Listing }) {
+export function VersusMedian({ listing }: { listing: Pick<Listing, 'vsMedian' | 'priceSuspect'> }) {
   if (listing.priceSuspect) {
     return (
       <Badge tone="warning" title="Far from this ref’s median: a special dial, parts, or a misread price">

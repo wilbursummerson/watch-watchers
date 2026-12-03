@@ -10,6 +10,7 @@ import { AddExportButton, LoadErrors, LoadScreen, useFileDrop } from './ui/LoadS
 import { Search } from './ui/Search.tsx'
 import { Inventory } from './ui/views/Inventory.tsx'
 import { Market } from './ui/views/Market.tsx'
+import { MyStock } from './ui/views/MyStock.tsx'
 import { Overview } from './ui/views/Overview.tsx'
 import { Pairings } from './ui/views/Pairings.tsx'
 import { People } from './ui/views/People.tsx'
@@ -17,6 +18,7 @@ import { People } from './ui/views/People.tsx'
 // View ids stay as they were so old links and bookmarks still open the right page.
 const PAGES: Record<View, { label: string; Page: () => ReactNode }> = {
   overview: { label: 'Today', Page: Overview },
+  mine: { label: 'My stock', Page: MyStock },
   inventory: { label: 'Stock', Page: Inventory },
   pairings: { label: 'Deals', Page: Pairings },
   market: { label: 'Market', Page: Market },
