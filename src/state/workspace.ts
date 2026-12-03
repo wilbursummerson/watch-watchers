@@ -2,10 +2,10 @@ import { createContext, useContext } from 'react'
 import type { Dataset, Dealer, Pairing } from '../domain/types.ts'
 import { NEW_PAIRING, type CrmState, type PairingRecord } from './crm.ts'
 
-export const VIEWS = ['overview', 'inventory', 'pairings', 'market', 'people'] as const
+export const VIEWS = ['overview', 'mine', 'inventory', 'pairings', 'market', 'people'] as const
 export type View = (typeof VIEWS)[number]
 
-export type RecordLink = { kind: 'listing' | 'dealer' | 'ref' | 'group' | 'pairing' | 'request'; id: string }
+export type RecordLink = { kind: 'listing' | 'dealer' | 'ref' | 'group' | 'pairing' | 'request' | 'owned'; id: string }
 
 export interface InventoryFilters {
   brand: string

@@ -1,22 +1,15 @@
 import { useState } from 'react'
 import type { Dealer, Pairing } from '../../domain/types.ts'
+import { parseAmount } from '../../parse/amount.ts'
 import { updatePairing } from '../../state/crm.ts'
 import { dealerOf, pairingRecord, useWorkspace } from '../../state/workspace.ts'
 import { DealerLink, Facts, Link, RefLink, Section, StatusBadge, VersusMedian } from '../common.tsx'
 import { askText, buyerMessage, dateTime, sellerMessage, shortWatch, watchName, whatsAppLink } from '../format.ts'
 import { MatchBadges, StageSelect, marginText } from '../PairingCard.tsx'
 
-/** Accepts "12500", "£12,500" and "12.5k". Null means the text is not a price. */
-function parseAgreedPrice(text: string): number | null {
-  const match = /^£?(\d+(?:\.\d{1,3})?)(k?)$/i.exec(text.replace(/[,\s]/g, ''))
-  if (!match) return null
-  const amount = Math.round(Number(match[1]) * (match[2] ? 1000 : 1))
-  return amount > 0 && amount < 10_000_000 ? amount : null
-}
-
 function AgreedPrice({ id, saved }: { id: string; saved: number | null }) {
   const [text, setText] = useState(saved === null ? '' : String(saved))
-  const invalid = text.trim() !== '' && parseAgreedPrice(text) === null
+  const invalid = text.trim() !== '' && parseAmount(text) === null
   return (
     <label className="field">
       Agreed price (£)
@@ -27,7 +20,7 @@ function AgreedPrice({ id, saved }: { id: string; saved: number | null }) {
         onChange={(event) => {
           const next = event.target.value
           setText(next)
-          const amount = parseAgreedPrice(next)
+          const amount = parseAmount(next)
           if (next.trim() === '' || amount !== null) updatePairing(id, { agreedPrice: amount })
         }}
       />

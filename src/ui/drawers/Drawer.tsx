@@ -4,6 +4,7 @@ import { Empty } from '../common.tsx'
 import { DealerDrawer } from './DealerDrawer.tsx'
 import { GroupDrawer } from './GroupDrawer.tsx'
 import { ListingDrawer } from './ListingDrawer.tsx'
+import { OwnedDrawer } from './OwnedDrawer.tsx'
 import { PairingDrawer } from './PairingDrawer.tsx'
 import { RefDrawer } from './RefDrawer.tsx'
 import { RequestDrawer } from './RequestDrawer.tsx'
@@ -15,6 +16,7 @@ const TITLES: Record<RecordLink['kind'], string> = {
   group: 'Group',
   pairing: 'Pairing',
   request: 'Wanted request',
+  owned: 'My stock',
 }
 
 /** The record's body, or null when it is no longer in the loaded exports. */
@@ -44,6 +46,8 @@ function bodyOf({ kind, id }: RecordLink, { data, pairings }: Workspace): ReactN
       const request = data.requests.find((item) => item.id === id)
       return request ? <RequestDrawer request={request} /> : null
     }
+    case 'owned':
+      return <OwnedDrawer id={id} />
   }
 }
 
