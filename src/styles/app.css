@@ -20,26 +20,6 @@
   --radius: 8px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #0b0b0b;
-    --surface: #191919;
-    --surface-2: #242424;
-    --text: #efefef;
-    --text-2: #9c9c9c;
-    --line: #303030;
-    --axis: #474747;
-    --accent: #6aabf1;
-    --accent-soft: #17293f;
-    --on-accent: #0b0b0b;
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --good-text: #53c556;
-    --shadow: 0 8px 28px rgb(0 0 0 / 55%);
-  }
-}
-
 /* Reset */
 *,
 *::before,
