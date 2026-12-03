@@ -1,0 +1,12 @@
+# WhatsApp exports hold real names, numbers and photos: never commit them
+*.zip
+_chat.txt
+chats/
+
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.local
+.env*
+.DS_Store
