@@ -1,0 +1,29 @@
+# Watch Watchers
+
+A local CRM for watch dealers. It reads WhatsApp group exports and turns them into inventory, buyer and seller pairings, dealer records and market data.
+
+## Run it
+
+```sh
+npm install
+npm run dev
+```
+
+Put WhatsApp exports (`.zip`, from Export chat > Attach media) in the project folder or in `chats/`, then reload the page. You can also use **Add export** in the app, which lasts until you reload.
+
+Everything stays on your machine. The server listens on 127.0.0.1 only, exports are ignored by git, and stages, notes and tags are saved in the browser's localStorage.
+
+## How to read the numbers
+
+- **Sold** comes from "sold" and "done" messages. Exports do not say which post a message replies to, so each one is matched to the seller's own live listings. Time to sell uses firm matches only.
+- **vs median** needs at least 3 asks for the ref, from the last 180 days when possible.
+- **Stale** means not reposted for 30 days.
+- Ages count back from the newest message, not from today.
+
+## Code
+
+- `src/parse`: zip, messages, prices, refs. Teach it new watches in `catalog.ts`.
+- `src/domain`: listings, market stats, dealers, pairings and their scoring.
+- `src/state`, `src/ui`: saved data and the interface.
+
+`npm test` runs the tests, and `npm run build` type-checks and builds.
