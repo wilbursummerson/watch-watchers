@@ -1,9 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { pastSalesOf, type PastSales } from '../../domain/pastSales.ts'
 import { topKeys, unique } from '../../domain/stats.ts'
 import type { ChatMessage, Dealer, Listing, WantedRequest } from '../../domain/types.ts'
 import { NEW_DEALER, updateDealer } from '../../state/crm.ts'
 import { useWorkspace } from '../../state/workspace.ts'
-import { Badge, Empty, Facts, Link, Section, StatusBadge, VersusMedian } from '../common.tsx'
+import { Badge, Empty, Facts, Link, RefLink, Section, StatusBadge, VersusMedian } from '../common.tsx'
 import {
   NONE,
   ago,
@@ -12,8 +13,10 @@ import {
   dateTime,
   day,
   duration,
+  money,
   percent,
   plural,
+  setLabel,
   signedPercent,
   wantedText,
   watchName,
@@ -183,6 +186,26 @@ function LiveStock({ listings }: { listings: Listing[] }) {
   )
 }
 
+function PastSalesList({ sales }: { sales: PastSales }) {
+  return (
+    <ul className="list">
+      {sales.watches.map((watch) => (
+        <li key={watch.id}>
+          <div className="spread">
+            <span>
+              {watch.ref && <RefLink watch={{ ...watch, family: null, refInferred: false }} />} {watch.brand} {watch.model}
+            </span>
+            <span className="numeric">{watch.ask === null ? 'No price' : `Asked ${money(watch.ask)}`}</span>
+          </div>
+          <p className="note">
+            {[watch.year, setLabel(watch.set), watch.unworn && 'Unworn'].filter(Boolean).join(', ')}. {watch.notes}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Wants({ requests }: { requests: WantedRequest[] }) {
   const { data } = useWorkspace()
   if (requests.length === 0) return <Empty>No WTB requests.</Empty>
@@ -257,6 +280,7 @@ export function DealerDrawer({ dealer }: { dealer: Dealer }) {
   const [shownPairings, setShownPairings] = useState(PAIRING_BATCH)
   const record = crm.dealers[dealer.key] ?? NEW_DEALER
   const stock = dealer.listings.filter((l) => l.status === 'open').sort((a, b) => b.lastPosted - a.lastPosted)
+  const past = pastSalesOf(dealer.key)
   const requests = [...dealer.requests].sort((a, b) => b.at - a.at)
   const involved = pairings.filter(
     (pairing) => pairing.listing.dealerKey === dealer.key || pairing.request.dealerKey === dealer.key,
@@ -314,6 +338,15 @@ export function DealerDrawer({ dealer }: { dealer: Dealer }) {
       <Section title={`Live stock (${count(stock.length)})`}>
         <LiveStock listings={stock} />
       </Section>
+
+      {past && (
+        <Section
+          title={`Past sales (${count(past.watches.length)})`}
+          note={`From ${past.source}. Not counted in the track record or market prices.`}
+        >
+          <PastSalesList sales={past} />
+        </Section>
+      )}
 
       <Section title={`Wants (${count(requests.length)})`}>
         <Wants requests={requests} />
