@@ -5,7 +5,7 @@ import { chatExports } from './server/chatExports.ts'
 // Bound to this machine only: the exports hold other people's messages and photos.
 const host = '127.0.0.1'
 // Fixed, because the browser keeps saved notes and stages per address, port included.
-const port = 5173
+const port = 5199
 
 export default defineConfig({
   plugins: [react(), chatExports()],

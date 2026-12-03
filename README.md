@@ -9,6 +9,8 @@ npm install
 npm run dev
 ```
 
+Open http://127.0.0.1:5199. Always use this address: saved notes and stages belong to it.
+
 Put WhatsApp exports (`.zip`, from Export chat > Attach media) in the project folder or in `chats/`, then reload the page. You can also use **Add export** in the app, which lasts until you reload.
 
 Everything stays on your machine. The server listens on 127.0.0.1 only, exports are ignored by git, and stages, notes and tags are saved in the browser's localStorage.
